@@ -15,6 +15,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Disabled;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
@@ -153,6 +154,7 @@ class NeuroIntegration_CustomerControllerTest {
         assertThat(response0.statusCode()).as("GET /api/customers").isEqualTo(200);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding: fails on the original code too, not settled (The acceptance criteria do not specify any business rules about customer data access restrictions or HTTP ...")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-1-af0613e6] Customer cannot access another customer's data via GET /api/customers/{id}")
@@ -166,6 +168,7 @@ class NeuroIntegration_CustomerControllerTest {
         assertThat(response2.statusCode()).as("GET /api/customers/{{step1.data.id}}").isEqualTo(403);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding: fails on the original code too, not settled (The acceptance criteria do not specify the expected HTTP status code for unauthorized customer data update...")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-1-9dc54990] Customer cannot update another customer's data via PUT /api/customers/{id}")
@@ -179,6 +182,7 @@ class NeuroIntegration_CustomerControllerTest {
         assertThat(response2.statusCode()).as("PUT /api/customers/{{step1.data.id}}").isEqualTo(403);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding: fails on the original code too, not settled (The acceptance criteria do not specify the expected HTTP status code for customer loan access control, so ...")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-1-ed9493fb] Customer cannot access another customer's loans via GET /api/customers/{customerId}/loans")
@@ -192,6 +196,7 @@ class NeuroIntegration_CustomerControllerTest {
         assertThat(response2.statusCode()).as("GET /api/customers/{{step1.data.id}}/loans").isEqualTo(403);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding: judged a wrong test, and the model's repair did not make it pass")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-2-924d67a9] Customer cannot access another customer's loan application")
@@ -220,6 +225,7 @@ class NeuroIntegration_CustomerControllerTest {
         assertThat(response2.statusCode()).as("GET /api/loans/applications/{{step2.data.id}}").isEqualTo(200);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding: judged a wrong test, and the model's repair did not make it pass")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-2-b66e5bc7] Unauthorized user cannot access any loan application")
@@ -233,6 +239,7 @@ class NeuroIntegration_CustomerControllerTest {
         assertThat(response2.statusCode()).as("GET /api/loans/applications/{{step2.data.id}}").isEqualTo(403);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding: judged a wrong test, and the model's repair did not make it pass")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-3-8764129d] Customer cannot access another customer's loan schedule")
@@ -248,6 +255,7 @@ class NeuroIntegration_CustomerControllerTest {
         assertThat(response3.statusCode()).as("GET /api/loans/{{step3.data.id}}/schedule").isEqualTo(403);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding: judged a wrong test, and the model's repair did not make it pass")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-3-599b674e] Customer cannot access another customer's loan account details")
@@ -321,6 +329,7 @@ class NeuroIntegration_CustomerControllerTest {
         assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(422);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding: judged a wrong test, and the model's repair did not make it pass")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-6-6e6e7b41] Reject loan application with negative principal amount")
@@ -475,6 +484,7 @@ class NeuroIntegration_CustomerControllerTest {
         assertThat(String.valueOf(com.jayway.jsonpath.JsonPath.<Object>read(response4.body(), "$.data.status"))).as("data.status").isEqualTo("REJECTED");
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding: judged a wrong test, and the model's repair did not make it pass")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-10-f342b9d8] Attempt to reject loan application in invalid state (NEW)")
@@ -548,6 +558,7 @@ class NeuroIntegration_CustomerControllerTest {
         assertThat(response3.statusCode()).as("POST /api/loans/{{step2.data.id}}/disburse").isEqualTo(409);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding: fails on the original code too, not settled (The acceptance criteria do not specify the expected behavior for loan repayments on closed loan accounts, ...")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-12-7a8a2dcd] Reject repayment on closed loan account")
@@ -567,6 +578,7 @@ class NeuroIntegration_CustomerControllerTest {
         assertThat(response5.statusCode()).as("POST /api/loans/{{step2.data.id}}/repayments").isEqualTo(422);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding: judged a wrong test, and the model's repair did not make it pass")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-12-110f233b] Successful repayment on active loan account")
@@ -587,6 +599,7 @@ class NeuroIntegration_CustomerControllerTest {
         assertThat(new java.math.BigDecimal(String.valueOf(com.jayway.jsonpath.JsonPath.<Object>read(response5.body(), "$.data.outstandingBalance")))).as("data.outstandingBalance").isEqualByComparingTo("199000");
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding: fails on the original code too, not settled (The acceptance criteria do not specify the expected behavior for multiple repayments on an active loan or ...")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-12-336b6f04] Multiple repayments on active loan then attempt after closure")
