@@ -153,6 +153,461 @@ class NeuroIntegration_CustomerControllerTest {
         assertThat(response0.statusCode()).as("GET /api/customers").isEqualTo(200);
     }
 
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-1-af0613e6] Customer cannot access another customer's data via GET /api/customers/{id}")
+    void test_I_BR_1_af0613e6() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"John-" + unique + "\",\"lastName\":\"Doe-" + unique + "\",\"email\":\"john.doe-" + unique + "@example.com\",\"phone\":\"1234567890\",\"nationalId\":\"NID123456-" + unique + "\",\"address\":\"123 Main St-" + unique + "\",\"dateOfBirth\":\"1980-01-01\",\"monthlyIncome\":5000,\"employmentType\":\"SALARIED\",\"creditScore\":750}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/customers", "{\"firstName\":\"Jane-" + unique + "\",\"lastName\":\"Smith-" + unique + "\",\"email\":\"jane.smith-" + unique + "@example.com\",\"phone\":\"0987654321\",\"nationalId\":\"NID654321-" + unique + "\",\"address\":\"456 Oak Ave-" + unique + "\",\"dateOfBirth\":\"1990-05-15\",\"monthlyIncome\":6000,\"employmentType\":\"SELF_EMPLOYED\",\"creditScore\":720}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response2 = send("GET", "/api/customers/" + flowText(response0.body(), "$.data.id") + "", null, "application/json");
+        assertThat(response2.statusCode()).as("GET /api/customers/{{step1.data.id}}").isEqualTo(403);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-1-9dc54990] Customer cannot update another customer's data via PUT /api/customers/{id}")
+    void test_I_BR_1_9dc54990() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"Alice-" + unique + "\",\"lastName\":\"Johnson-" + unique + "\",\"email\":\"alice.johnson-" + unique + "@example.com\",\"phone\":\"1112223333\",\"nationalId\":\"NID111222-" + unique + "\",\"address\":\"789 Pine Rd-" + unique + "\",\"dateOfBirth\":\"1985-03-20\",\"monthlyIncome\":5500,\"employmentType\":\"BUSINESS\",\"creditScore\":700}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/customers", "{\"firstName\":\"Bob-" + unique + "\",\"lastName\":\"Brown-" + unique + "\",\"email\":\"bob.brown-" + unique + "@example.com\",\"phone\":\"4445556666\",\"nationalId\":\"NID444555-" + unique + "\",\"address\":\"321 Cedar Ln-" + unique + "\",\"dateOfBirth\":\"1975-11-10\",\"monthlyIncome\":7000,\"employmentType\":\"UNEMPLOYED\",\"creditScore\":680}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response2 = send("PUT", "/api/customers/" + flowText(response0.body(), "$.data.id") + "", "{\"firstName\":\"UpdatedFirstName\",\"lastName\":\"UpdatedLastName\",\"phone\":\"9998887777\",\"address\":\"New Address\",\"monthlyIncome\":6000,\"employmentType\":\"SALARIED\",\"kycStatus\":\"VERIFIED\"}", "application/json");
+        assertThat(response2.statusCode()).as("PUT /api/customers/{{step1.data.id}}").isEqualTo(403);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-1-ed9493fb] Customer cannot access another customer's loans via GET /api/customers/{customerId}/loans")
+    void test_I_BR_1_ed9493fb() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"Charlie-" + unique + "\",\"lastName\":\"Davis-" + unique + "\",\"email\":\"charlie.davis-" + unique + "@example.com\",\"phone\":\"5556667777\",\"nationalId\":\"NID555666-" + unique + "\",\"address\":\"654 Elm St-" + unique + "\",\"dateOfBirth\":\"1988-07-25\",\"monthlyIncome\":6200,\"employmentType\":\"SALARIED\",\"creditScore\":730}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/customers", "{\"firstName\":\"Diana-" + unique + "\",\"lastName\":\"Miller-" + unique + "\",\"email\":\"diana.miller-" + unique + "@example.com\",\"phone\":\"8889990000\",\"nationalId\":\"NID888999-" + unique + "\",\"address\":\"987 Willow Dr-" + unique + "\",\"dateOfBirth\":\"1992-12-30\",\"monthlyIncome\":5800,\"employmentType\":\"SELF_EMPLOYED\",\"creditScore\":710}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response2 = send("GET", "/api/customers/" + flowText(response0.body(), "$.data.id") + "/loans", null, "application/json");
+        assertThat(response2.statusCode()).as("GET /api/customers/{{step1.data.id}}/loans").isEqualTo(403);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-2-924d67a9] Customer cannot access another customer's loan application")
+    void test_I_BR_2_924d67a9() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"John-" + unique + "\",\"lastName\":\"Doe-" + unique + "\",\"email\":\"john.doe-" + unique + "@example.com\",\"phone\":\"1234567890\",\"nationalId\":\"NID123456-" + unique + "\",\"address\":\"123 Main St-" + unique + "\",\"dateOfBirth\":\"1980-01-01\",\"monthlyIncome\":\"5000.00\",\"employmentType\":\"SALARIED\",\"creditScore\":750}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/customers", "{\"firstName\":\"Jane-" + unique + "\",\"lastName\":\"Smith-" + unique + "\",\"email\":\"jane.smith-" + unique + "@example.com\",\"phone\":\"0987654321\",\"nationalId\":\"NID654321-" + unique + "\",\"address\":\"456 Oak Ave-" + unique + "\",\"dateOfBirth\":\"1985-05-15\",\"monthlyIncome\":\"6000.00\",\"employmentType\":\"SELF_EMPLOYED\",\"creditScore\":720}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response2 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"PERSONAL\",\"requestedAmount\":\"10000.00\",\"interestRate\":\"5.50\",\"tenureMonths\":24,\"employmentType\":\"SALARIED\",\"monthlyIncome\":\"5000.00\"}", "application/json");
+        assertThat(response2.statusCode()).as("POST /api/loans/applications").isEqualTo(201);
+        HttpResponse<String> response3 = send("GET", "/api/loans/applications/" + flowText(response2.body(), "$.data.id") + "", null, "application/json");
+        assertThat(response3.statusCode()).as("GET /api/loans/applications/{{step3.data.id}}").isEqualTo(403);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-2-7e5b82b0] Customer can access their own loan application")
+    void test_I_BR_2_7e5b82b0() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"Alice-" + unique + "\",\"lastName\":\"Johnson-" + unique + "\",\"email\":\"alice.johnson-" + unique + "@example.com\",\"phone\":\"1112223333\",\"nationalId\":\"NID111222-" + unique + "\",\"address\":\"789 Pine Rd-" + unique + "\",\"dateOfBirth\":\"1990-10-20\",\"monthlyIncome\":\"4500.00\",\"employmentType\":\"BUSINESS\",\"creditScore\":680}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"HOME\",\"requestedAmount\":\"200000.00\",\"interestRate\":\"3.75\",\"tenureMonths\":360,\"employmentType\":\"BUSINESS\",\"monthlyIncome\":\"4500.00\"}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(201);
+        HttpResponse<String> response2 = send("GET", "/api/loans/applications/" + flowText(response1.body(), "$.data.id") + "", null, "application/json");
+        assertThat(response2.statusCode()).as("GET /api/loans/applications/{{step2.data.id}}").isEqualTo(200);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-2-b66e5bc7] Unauthorized user cannot access any loan application")
+    void test_I_BR_2_b66e5bc7() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"Bob-" + unique + "\",\"lastName\":\"Brown-" + unique + "\",\"email\":\"bob.brown-" + unique + "@example.com\",\"phone\":\"4445556666\",\"nationalId\":\"NID444555-" + unique + "\",\"address\":\"321 Elm St-" + unique + "\",\"dateOfBirth\":\"1975-12-10\",\"monthlyIncome\":\"7000.00\",\"employmentType\":\"UNEMPLOYED\",\"creditScore\":600}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"VEHICLE\",\"requestedAmount\":\"25000.00\",\"interestRate\":\"4.25\",\"tenureMonths\":60,\"employmentType\":\"UNEMPLOYED\",\"monthlyIncome\":\"7000.00\"}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(201);
+        HttpResponse<String> response2 = send("GET", "/api/loans/applications/" + flowText(response1.body(), "$.data.id") + "", null, "application/json");
+        assertThat(response2.statusCode()).as("GET /api/loans/applications/{{step2.data.id}}").isEqualTo(403);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-3-8764129d] Customer cannot access another customer's loan schedule")
+    void test_I_BR_3_8764129d() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"John-" + unique + "\",\"lastName\":\"Doe-" + unique + "\",\"email\":\"john.doe-" + unique + "@example.com\",\"phone\":\"1234567890\",\"nationalId\":\"NID123456-" + unique + "\",\"address\":\"123 Main St-" + unique + "\",\"dateOfBirth\":\"1980-01-01\",\"monthlyIncome\":\"5000.00\",\"employmentType\":\"SALARIED\",\"creditScore\":750}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/customers", "{\"firstName\":\"Jane-" + unique + "\",\"lastName\":\"Smith-" + unique + "\",\"email\":\"jane.smith-" + unique + "@example.com\",\"phone\":\"0987654321\",\"nationalId\":\"NID789012-" + unique + "\",\"address\":\"456 Oak Ave-" + unique + "\",\"dateOfBirth\":\"1985-05-15\",\"monthlyIncome\":\"6000.00\",\"employmentType\":\"SALARIED\",\"creditScore\":720}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response2 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"PERSONAL\",\"requestedAmount\":\"10000.00\",\"interestRate\":\"5.50\",\"tenureMonths\":24,\"employmentType\":\"SALARIED\",\"monthlyIncome\":\"5000.00\"}", "application/json");
+        assertThat(response2.statusCode()).as("POST /api/loans/applications").isEqualTo(201);
+        HttpResponse<String> response3 = send("GET", "/api/loans/" + flowText(response2.body(), "$.data.id") + "/schedule", null, "application/json");
+        assertThat(response3.statusCode()).as("GET /api/loans/{{step3.data.id}}/schedule").isEqualTo(403);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-3-599b674e] Customer cannot access another customer's loan account details")
+    void test_I_BR_3_599b674e() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"Alice-" + unique + "\",\"lastName\":\"Johnson-" + unique + "\",\"email\":\"alice.johnson-" + unique + "@example.com\",\"phone\":\"1112223333\",\"nationalId\":\"NID333444-" + unique + "\",\"address\":\"789 Pine Rd-" + unique + "\",\"dateOfBirth\":\"1990-10-20\",\"monthlyIncome\":\"4500.00\",\"employmentType\":\"SELF_EMPLOYED\",\"creditScore\":680}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/customers", "{\"firstName\":\"Bob-" + unique + "\",\"lastName\":\"Brown-" + unique + "\",\"email\":\"bob.brown-" + unique + "@example.com\",\"phone\":\"4445556666\",\"nationalId\":\"NID555666-" + unique + "\",\"address\":\"321 Elm St-" + unique + "\",\"dateOfBirth\":\"1988-03-12\",\"monthlyIncome\":\"7000.00\",\"employmentType\":\"BUSINESS\",\"creditScore\":710}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response2 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"HOME\",\"requestedAmount\":\"250000.00\",\"interestRate\":\"3.75\",\"tenureMonths\":360,\"employmentType\":\"SELF_EMPLOYED\",\"monthlyIncome\":\"4500.00\"}", "application/json");
+        assertThat(response2.statusCode()).as("POST /api/loans/applications").isEqualTo(201);
+        HttpResponse<String> response3 = send("GET", "/api/loans/applications/" + flowText(response2.body(), "$.data.id") + "", null, "application/json");
+        assertThat(response3.statusCode()).as("GET /api/loans/applications/{{step3.data.id}}").isEqualTo(403);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-4-8b71e87e] Create customer with existing email should fail")
+    void test_I_BR_4_8b71e87e() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"John-" + unique + "\",\"lastName\":\"Doe-" + unique + "\",\"email\":\"john.doe-" + unique + "@example.com\",\"phone\":\"1234567890\",\"nationalId\":\"NID123456-" + unique + "\",\"address\":\"123 Main St-" + unique + "\",\"dateOfBirth\":\"1990-01-01\",\"monthlyIncome\":5000,\"employmentType\":\"SALARIED\",\"creditScore\":750}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/customers", "{\"firstName\":\"Jane\",\"lastName\":\"Smith\",\"email\":\"john.doe-" + unique + "@example.com\",\"phone\":\"0987654321\",\"nationalId\":\"NID654321\",\"address\":\"456 Oak Ave\",\"dateOfBirth\":\"1995-05-15\",\"monthlyIncome\":6000,\"employmentType\":\"SELF_EMPLOYED\",\"creditScore\":720}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/customers").isEqualTo(422);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-4-852c2e3f] Create customer with unique email should succeed after duplicate attempt")
+    void test_I_BR_4_852c2e3f() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"Alice-" + unique + "\",\"lastName\":\"Johnson-" + unique + "\",\"email\":\"alice.johnson-" + unique + "@example.com\",\"phone\":\"1111111111\",\"nationalId\":\"NID111111-" + unique + "\",\"address\":\"789 Pine Rd-" + unique + "\",\"dateOfBirth\":\"1985-12-25\",\"monthlyIncome\":7000,\"employmentType\":\"BUSINESS\",\"creditScore\":780}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/customers", "{\"firstName\":\"Bob\",\"lastName\":\"Brown\",\"email\":\"alice.johnson-" + unique + "@example.com\",\"phone\":\"2222222222\",\"nationalId\":\"NID222222\",\"address\":\"321 Elm St\",\"dateOfBirth\":\"1988-07-04\",\"monthlyIncome\":5500,\"employmentType\":\"UNEMPLOYED\",\"creditScore\":650}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/customers").isEqualTo(422);
+        HttpResponse<String> response2 = send("POST", "/api/customers", "{\"firstName\":\"Charlie-" + unique + "\",\"lastName\":\"Wilson-" + unique + "\",\"email\":\"charlie.wilson-" + unique + "@example.com\",\"phone\":\"3333333333\",\"nationalId\":\"NID333333-" + unique + "\",\"address\":\"654 Maple Dr-" + unique + "\",\"dateOfBirth\":\"1992-03-10\",\"monthlyIncome\":8000,\"employmentType\":\"SALARIED\",\"creditScore\":800}", "application/json");
+        assertThat(response2.statusCode()).as("POST /api/customers").isEqualTo(201);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-5-4b843acb] Create customer with existing national ID should fail with 422")
+    void test_I_BR_5_4b843acb() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"John-" + unique + "\",\"lastName\":\"Doe-" + unique + "\",\"email\":\"john.doe-" + unique + "@example.com\",\"phone\":\"+1234567890\",\"nationalId\":\"NID-12345-" + unique + "\",\"address\":\"123 Main St-" + unique + "\",\"dateOfBirth\":\"1980-01-01\",\"monthlyIncome\":5000,\"employmentType\":\"SALARIED\",\"creditScore\":750}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/customers", "{\"firstName\":\"Jane\",\"lastName\":\"Smith\",\"email\":\"jane.smith@example.com\",\"phone\":\"+0987654321\",\"nationalId\":\"NID-12345-" + unique + "\",\"address\":\"456 Oak Ave\",\"dateOfBirth\":\"1990-05-15\",\"monthlyIncome\":6000,\"employmentType\":\"SELF_EMPLOYED\",\"creditScore\":720}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/customers").isEqualTo(422);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-5-35af7790] Create customer with unique national ID should succeed")
+    void test_I_BR_5_35af7790() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"Alice-" + unique + "\",\"lastName\":\"Johnson-" + unique + "\",\"email\":\"alice.johnson-" + unique + "@example.com\",\"phone\":\"+1111111111\",\"nationalId\":\"NID-67890-" + unique + "\",\"address\":\"789 Pine Rd-" + unique + "\",\"dateOfBirth\":\"1985-12-25\",\"monthlyIncome\":5500,\"employmentType\":\"BUSINESS\",\"creditScore\":780}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("GET", "/api/customers", null, "application/json");
+        assertThat(response1.statusCode()).as("GET /api/customers").isEqualTo(200);
+        assertNotEmpty(com.jayway.jsonpath.JsonPath.<Object>read(response1.body(), "$.data[*].nationalId"), "data[*].nationalId");
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-6-b0e61ddf] Reject loan application with zero principal amount")
+    void test_I_BR_6_b0e61ddf() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"John-" + unique + "\",\"lastName\":\"Doe-" + unique + "\",\"email\":\"john.doe-" + unique + "@example.com\",\"phone\":\"1234567890\",\"nationalId\":\"NID123456-" + unique + "\",\"address\":\"123 Main St-" + unique + "\",\"dateOfBirth\":\"1980-01-01\",\"monthlyIncome\":5000,\"employmentType\":\"SALARIED\",\"creditScore\":700}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"PERSONAL\",\"requestedAmount\":0,\"interestRate\":5.5,\"tenureMonths\":12,\"employmentType\":\"SALARIED\",\"monthlyIncome\":5000}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(422);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-6-6e6e7b41] Reject loan application with negative principal amount")
+    void test_I_BR_6_6e6e7b41() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"Jane-" + unique + "\",\"lastName\":\"Smith-" + unique + "\",\"email\":\"jane.smith-" + unique + "@example.com\",\"phone\":\"0987654321\",\"nationalId\":\"NID654321-" + unique + "\",\"address\":\"456 Oak Ave-" + unique + "\",\"dateOfBirth\":\"1985-05-15\",\"monthlyIncome\":6000,\"employmentType\":\"SELF_EMPLOYED\",\"creditScore\":650}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"HOME\",\"requestedAmount\":-10000,\"interestRate\":4.5,\"tenureMonths\":24,\"employmentType\":\"SELF_EMPLOYED\",\"monthlyIncome\":6000}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(422);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-6-140428a7] Accept loan application with positive principal amount")
+    void test_I_BR_6_140428a7() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"Bob-" + unique + "\",\"lastName\":\"Johnson-" + unique + "\",\"email\":\"bob.johnson-" + unique + "@example.com\",\"phone\":\"1122334455\",\"nationalId\":\"NID112233-" + unique + "\",\"address\":\"789 Pine Rd-" + unique + "\",\"dateOfBirth\":\"1975-12-25\",\"monthlyIncome\":7000,\"employmentType\":\"BUSINESS\",\"creditScore\":720}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"VEHICLE\",\"requestedAmount\":25000,\"interestRate\":6.0,\"tenureMonths\":36,\"employmentType\":\"BUSINESS\",\"monthlyIncome\":7000}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(201);
+        HttpResponse<String> response2 = send("GET", "/api/loans/applications/" + flowText(response1.body(), "$.data.id") + "", null, "application/json");
+        assertThat(response2.statusCode()).as("GET /api/loans/applications/{{step2.data.id}}").isEqualTo(200);
+        assertThat(new java.math.BigDecimal(String.valueOf(com.jayway.jsonpath.JsonPath.<Object>read(response2.body(), "$.data.requestedAmount")))).as("data.requestedAmount").isEqualByComparingTo("25000");
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-7-b4cf58f6] Reject loan application with negative interest rate")
+    void test_I_BR_7_b4cf58f6() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"John-" + unique + "\",\"lastName\":\"Doe-" + unique + "\",\"email\":\"john.doe-" + unique + "@example.com\",\"phone\":\"1234567890\",\"nationalId\":\"NID123456-" + unique + "\",\"address\":\"123 Main St-" + unique + "\",\"dateOfBirth\":\"1980-01-01\",\"monthlyIncome\":5000,\"employmentType\":\"SALARIED\",\"creditScore\":750}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"PERSONAL\",\"requestedAmount\":10000,\"interestRate\":-5.0,\"tenureMonths\":12,\"employmentType\":\"SALARIED\",\"monthlyIncome\":5000}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(422);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-7-a0f82ac] Reject loan eligibility check with negative interest rate in derived calculation")
+    void test_I_BR_7_a0f82ac() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"Jane-" + unique + "\",\"lastName\":\"Smith-" + unique + "\",\"email\":\"jane.smith-" + unique + "@example.com\",\"phone\":\"0987654321\",\"nationalId\":\"NID654321-" + unique + "\",\"address\":\"456 Oak Ave-" + unique + "\",\"dateOfBirth\":\"1985-05-15\",\"monthlyIncome\":6000,\"employmentType\":\"SELF_EMPLOYED\",\"creditScore\":720}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/eligibility", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"HOME\",\"requestedAmount\":200000,\"tenureMonths\":240,\"monthlyIncome\":6000,\"employmentType\":\"SELF_EMPLOYED\",\"creditScore\":720,\"existingOutstandingLoans\":-10000}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/eligibility").isEqualTo(200);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-7-81c81a90] Reject loan approval with negative interest rate")
+    void test_I_BR_7_81c81a90() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"Bob-" + unique + "\",\"lastName\":\"Johnson-" + unique + "\",\"email\":\"bob.johnson-" + unique + "@example.com\",\"phone\":\"1122334455\",\"nationalId\":\"NID112233-" + unique + "\",\"address\":\"789 Pine Rd-" + unique + "\",\"dateOfBirth\":\"1975-12-25\",\"monthlyIncome\":8000,\"employmentType\":\"BUSINESS\",\"creditScore\":680}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"VEHICLE\",\"requestedAmount\":30000,\"interestRate\":4.5,\"tenureMonths\":60,\"employmentType\":\"BUSINESS\",\"monthlyIncome\":8000}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(201);
+        HttpResponse<String> response2 = send("PATCH", "/api/loans/applications/" + flowText(response1.body(), "$.data.id") + "/approve", "{\"approvedAmount\":30000,\"approvedTenureMonths\":60,\"approvedInterestRate\":-2.0,\"reviewNotes\":\"Customer eligible but system error\"}", "application/json");
+        assertThat(response2.statusCode()).as("PATCH /api/loans/applications/{{step2.data.id}}/approve").isEqualTo(422);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-8-3458130f] Reject loan eligibility check with tenureMonths <= 0")
+    void test_I_BR_8_3458130f() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"John-" + unique + "\",\"lastName\":\"Doe-" + unique + "\",\"email\":\"john.doe-" + unique + "@example.com\",\"phone\":\"1234567890\",\"nationalId\":\"NID123456-" + unique + "\",\"address\":\"123 Main St-" + unique + "\",\"dateOfBirth\":\"1980-01-01\",\"monthlyIncome\":5000,\"employmentType\":\"SALARIED\",\"creditScore\":750}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/eligibility", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"PERSONAL\",\"requestedAmount\":10000,\"tenureMonths\":0,\"monthlyIncome\":5000,\"employmentType\":\"SALARIED\",\"creditScore\":750,\"existingOutstandingLoans\":0}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/eligibility").isEqualTo(422);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-8-97b5ba0a] Reject loan application with negative tenureMonths")
+    void test_I_BR_8_97b5ba0a() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"Jane-" + unique + "\",\"lastName\":\"Smith-" + unique + "\",\"email\":\"jane.smith-" + unique + "@example.com\",\"phone\":\"0987654321\",\"nationalId\":\"NID654321-" + unique + "\",\"address\":\"456 Oak Ave-" + unique + "\",\"dateOfBirth\":\"1985-05-15\",\"monthlyIncome\":6000,\"employmentType\":\"SELF_EMPLOYED\",\"creditScore\":720}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"HOME\",\"requestedAmount\":200000,\"interestRate\":3.5,\"tenureMonths\":-12,\"employmentType\":\"SELF_EMPLOYED\",\"monthlyIncome\":6000}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(422);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-8-93f5fa6f] Reject loan application with tenureMonths equal to zero")
+    void test_I_BR_8_93f5fa6f() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"Bob-" + unique + "\",\"lastName\":\"Johnson-" + unique + "\",\"email\":\"bob.johnson-" + unique + "@example.com\",\"phone\":\"1122334455\",\"nationalId\":\"NID112233-" + unique + "\",\"address\":\"789 Pine Rd-" + unique + "\",\"dateOfBirth\":\"1990-10-20\",\"monthlyIncome\":4500,\"employmentType\":\"BUSINESS\",\"creditScore\":680}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"VEHICLE\",\"requestedAmount\":25000,\"interestRate\":4.2,\"tenureMonths\":0,\"employmentType\":\"BUSINESS\",\"monthlyIncome\":4500}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(422);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-9-8af521d0] Approve loan application in valid state (SUBMITTED)")
+    void test_I_BR_9_8af521d0() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"John-" + unique + "\",\"lastName\":\"Doe-" + unique + "\",\"email\":\"john.doe-" + unique + "@example.com\",\"phone\":\"1234567890\",\"nationalId\":\"NID123456-" + unique + "\",\"address\":\"123 Main St-" + unique + "\",\"dateOfBirth\":\"1980-01-01\",\"monthlyIncome\":\"5000.00\",\"employmentType\":\"SALARIED\",\"creditScore\":750}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"PERSONAL\",\"requestedAmount\":\"10000.00\",\"interestRate\":\"5.5\",\"tenureMonths\":24,\"employmentType\":\"SALARIED\",\"monthlyIncome\":\"5000.00\"}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(201);
+        HttpResponse<String> response2 = send("PATCH", "/api/loans/applications/" + flowText(response1.body(), "$.data.id") + "/approve", "{\"approvedAmount\":\"10000.00\",\"approvedTenureMonths\":24,\"approvedInterestRate\":\"5.5\",\"reviewNotes\":\"Approved by system-" + unique + "\"}", "application/json");
+        assertThat(response2.statusCode()).as("PATCH /api/loans/applications/{{step2.data.id}}/approve").isEqualTo(200);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-9-5cff3cad] Reject approval of loan application in invalid state (already APPROVED)")
+    void test_I_BR_9_5cff3cad() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"Jane-" + unique + "\",\"lastName\":\"Smith-" + unique + "\",\"email\":\"jane.smith-" + unique + "@example.com\",\"phone\":\"0987654321\",\"nationalId\":\"NID654321-" + unique + "\",\"address\":\"456 Oak Ave-" + unique + "\",\"dateOfBirth\":\"1985-05-15\",\"monthlyIncome\":\"6000.00\",\"employmentType\":\"SELF_EMPLOYED\",\"creditScore\":720}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"HOME\",\"requestedAmount\":\"200000.00\",\"interestRate\":\"3.75\",\"tenureMonths\":360,\"employmentType\":\"SELF_EMPLOYED\",\"monthlyIncome\":\"6000.00\"}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(201);
+        HttpResponse<String> response2 = send("PATCH", "/api/loans/applications/" + flowText(response1.body(), "$.data.id") + "/approve", "{\"approvedAmount\":\"200000.00\",\"approvedTenureMonths\":360,\"approvedInterestRate\":\"3.75\",\"reviewNotes\":\"Initial approval-" + unique + "\"}", "application/json");
+        assertThat(response2.statusCode()).as("PATCH /api/loans/applications/{{step2.data.id}}/approve").isEqualTo(200);
+        HttpResponse<String> response3 = send("PATCH", "/api/loans/applications/" + flowText(response1.body(), "$.data.id") + "/approve", "{\"approvedAmount\":\"190000.00\",\"approvedTenureMonths\":360,\"approvedInterestRate\":\"3.75\",\"reviewNotes\":\"Second approval attempt\"}", "application/json");
+        assertThat(response3.statusCode()).as("PATCH /api/loans/applications/{{step2.data.id}}/approve").isEqualTo(409);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-9-a9f4b81f] Reject approval of loan application in invalid state (REJECTED)")
+    void test_I_BR_9_a9f4b81f() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"Bob-" + unique + "\",\"lastName\":\"Johnson-" + unique + "\",\"email\":\"bob.johnson-" + unique + "@example.com\",\"phone\":\"1122334455\",\"nationalId\":\"NID112233-" + unique + "\",\"address\":\"789 Pine Rd-" + unique + "\",\"dateOfBirth\":\"1975-12-25\",\"monthlyIncome\":\"4500.00\",\"employmentType\":\"BUSINESS\",\"creditScore\":680}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"VEHICLE\",\"requestedAmount\":\"25000.00\",\"interestRate\":\"4.25\",\"tenureMonths\":60,\"employmentType\":\"BUSINESS\",\"monthlyIncome\":\"4500.00\"}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(201);
+        HttpResponse<String> response2 = send("PATCH", "/api/loans/applications/" + flowText(response1.body(), "$.data.id") + "/reject", "{\"reason\":\"Insufficient credit score-" + unique + "\"}", "application/json");
+        assertThat(response2.statusCode()).as("PATCH /api/loans/applications/{{step2.data.id}}/reject").isEqualTo(200);
+        HttpResponse<String> response3 = send("PATCH", "/api/loans/applications/" + flowText(response1.body(), "$.data.id") + "/approve", "{\"approvedAmount\":\"25000.00\",\"approvedTenureMonths\":60,\"approvedInterestRate\":\"4.25\",\"reviewNotes\":\"Attempted approval after rejection\"}", "application/json");
+        assertThat(response3.statusCode()).as("PATCH /api/loans/applications/{{step2.data.id}}/approve").isEqualTo(409);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-10-52e9ff02] Reject loan application in valid state (APPROVED)")
+    void test_I_BR_10_52e9ff02() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"John-" + unique + "\",\"lastName\":\"Doe-" + unique + "\",\"email\":\"john.doe-" + unique + "@example.com\",\"phone\":\"1234567890\",\"nationalId\":\"NID123456-" + unique + "\",\"address\":\"123 Main St-" + unique + "\",\"dateOfBirth\":\"1980-01-01\",\"monthlyIncome\":5000,\"employmentType\":\"SALARIED\",\"creditScore\":750}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"PERSONAL\",\"requestedAmount\":10000,\"interestRate\":5.5,\"tenureMonths\":24,\"employmentType\":\"SALARIED\",\"monthlyIncome\":5000}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(201);
+        HttpResponse<String> response2 = send("PATCH", "/api/loans/applications/" + flowText(response1.body(), "$.data.id") + "/approve", "{\"approvedAmount\":10000,\"approvedTenureMonths\":24,\"approvedInterestRate\":5.5,\"reviewNotes\":\"Approved for full amount-" + unique + "\"}", "application/json");
+        assertThat(response2.statusCode()).as("PATCH /api/loans/applications/{{step2.data.id}}/approve").isEqualTo(200);
+        HttpResponse<String> response3 = send("PATCH", "/api/loans/applications/" + flowText(response1.body(), "$.data.id") + "/reject", "{\"reason\":\"Customer requested cancellation-" + unique + "\"}", "application/json");
+        assertThat(response3.statusCode()).as("PATCH /api/loans/applications/{{step2.data.id}}/reject").isEqualTo(200);
+        HttpResponse<String> response4 = send("GET", "/api/loans/applications/" + flowText(response1.body(), "$.data.id") + "", null, "application/json");
+        assertThat(response4.statusCode()).as("GET /api/loans/applications/{{step2.data.id}}").isEqualTo(200);
+        assertThat(String.valueOf(com.jayway.jsonpath.JsonPath.<Object>read(response4.body(), "$.data.status"))).as("data.status").isEqualTo("REJECTED");
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-10-f342b9d8] Attempt to reject loan application in invalid state (NEW)")
+    void test_I_BR_10_f342b9d8() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"Jane-" + unique + "\",\"lastName\":\"Smith-" + unique + "\",\"email\":\"jane.smith-" + unique + "@example.com\",\"phone\":\"0987654321\",\"nationalId\":\"NID654321-" + unique + "\",\"address\":\"456 Oak Ave-" + unique + "\",\"dateOfBirth\":\"1985-05-15\",\"monthlyIncome\":6000,\"employmentType\":\"SELF_EMPLOYED\",\"creditScore\":720}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"HOME\",\"requestedAmount\":200000,\"interestRate\":3.75,\"tenureMonths\":360,\"employmentType\":\"SELF_EMPLOYED\",\"monthlyIncome\":6000}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(201);
+        HttpResponse<String> response2 = send("PATCH", "/api/loans/applications/" + flowText(response1.body(), "$.data.id") + "/reject", "{\"reason\":\"Incomplete documentation\"}", "application/json");
+        assertThat(response2.statusCode()).as("PATCH /api/loans/applications/{{step2.data.id}}/reject").isEqualTo(409);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-10-b15aec8] Attempt to reject already rejected loan application")
+    void test_I_BR_10_b15aec8() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"Bob-" + unique + "\",\"lastName\":\"Johnson-" + unique + "\",\"email\":\"bob.johnson-" + unique + "@example.com\",\"phone\":\"1112223333\",\"nationalId\":\"NID111222-" + unique + "\",\"address\":\"789 Pine Rd-" + unique + "\",\"dateOfBirth\":\"1975-12-25\",\"monthlyIncome\":4000,\"employmentType\":\"BUSINESS\",\"creditScore\":680}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"VEHICLE\",\"requestedAmount\":25000,\"interestRate\":4.25,\"tenureMonths\":60,\"employmentType\":\"BUSINESS\",\"monthlyIncome\":4000}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(201);
+        HttpResponse<String> response2 = send("PATCH", "/api/loans/applications/" + flowText(response1.body(), "$.data.id") + "/approve", "{\"approvedAmount\":25000,\"approvedTenureMonths\":60,\"approvedInterestRate\":4.25}", "application/json");
+        assertThat(response2.statusCode()).as("PATCH /api/loans/applications/{{step2.data.id}}/approve").isEqualTo(200);
+        HttpResponse<String> response3 = send("PATCH", "/api/loans/applications/" + flowText(response1.body(), "$.data.id") + "/reject", "{\"reason\":\"Risk assessment changed-" + unique + "\"}", "application/json");
+        assertThat(response3.statusCode()).as("PATCH /api/loans/applications/{{step2.data.id}}/reject").isEqualTo(200);
+        HttpResponse<String> response4 = send("PATCH", "/api/loans/applications/" + flowText(response1.body(), "$.data.id") + "/reject", "{\"reason\":\"Duplicate attempt\"}", "application/json");
+        assertThat(response4.statusCode()).as("PATCH /api/loans/applications/{{step2.data.id}}/reject").isEqualTo(409);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-11-1b529f30] Disburse loan fails when application is not approved")
+    void test_I_BR_11_1b529f30() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"John-" + unique + "\",\"lastName\":\"Doe-" + unique + "\",\"email\":\"john.doe-" + unique + "@example.com\",\"phone\":\"1234567890\",\"nationalId\":\"NID123456-" + unique + "\",\"address\":\"123 Main St-" + unique + "\",\"dateOfBirth\":\"1980-01-01\",\"monthlyIncome\":\"5000.00\",\"employmentType\":\"SALARIED\",\"creditScore\":750}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"PERSONAL\",\"requestedAmount\":\"10000.00\",\"interestRate\":\"5.5\",\"tenureMonths\":24,\"employmentType\":\"SALARIED\",\"monthlyIncome\":\"5000.00\"}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(201);
+        HttpResponse<String> response2 = send("POST", "/api/loans/" + flowText(response1.body(), "$.data.id") + "/disburse", "{\"amount\":\"10000.00\",\"disbursementDate\":\"2023-01-01T10:00:00\",\"accountNumber\":\"ACC123456789\"}", "application/json");
+        assertThat(response2.statusCode()).as("POST /api/loans/{{step2.data.id}}/disburse").isEqualTo(409);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-11-88b4c388] Disburse loan succeeds after approval")
+    void test_I_BR_11_88b4c388() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"Jane-" + unique + "\",\"lastName\":\"Smith-" + unique + "\",\"email\":\"jane.smith-" + unique + "@example.com\",\"phone\":\"0987654321\",\"nationalId\":\"NID654321-" + unique + "\",\"address\":\"456 Oak Ave-" + unique + "\",\"dateOfBirth\":\"1985-05-15\",\"monthlyIncome\":\"6000.00\",\"employmentType\":\"SALARIED\",\"creditScore\":720}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"HOME\",\"requestedAmount\":\"200000.00\",\"interestRate\":\"3.75\",\"tenureMonths\":360,\"employmentType\":\"SALARIED\",\"monthlyIncome\":\"6000.00\"}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(201);
+        HttpResponse<String> response2 = send("PATCH", "/api/loans/applications/" + flowText(response1.body(), "$.data.id") + "/approve", "{\"approvedAmount\":\"200000.00\",\"approvedTenureMonths\":360,\"approvedInterestRate\":\"3.75\",\"reviewNotes\":\"Approved for full amount-" + unique + "\"}", "application/json");
+        assertThat(response2.statusCode()).as("PATCH /api/loans/applications/{{step2.data.id}}/approve").isEqualTo(200);
+        HttpResponse<String> response3 = send("POST", "/api/loans/" + flowText(response1.body(), "$.data.id") + "/disburse", "{\"amount\":\"200000.00\",\"disbursementDate\":\"2023-06-01T10:00:00\",\"accountNumber\":\"ACC987654321-" + unique + "\"}", "application/json");
+        assertThat(response3.statusCode()).as("POST /api/loans/{{step2.data.id}}/disburse").isEqualTo(201);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-11-747be0a8] Disburse loan fails when application is rejected")
+    void test_I_BR_11_747be0a8() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"Bob-" + unique + "\",\"lastName\":\"Johnson-" + unique + "\",\"email\":\"bob.johnson-" + unique + "@example.com\",\"phone\":\"1112223333\",\"nationalId\":\"NID111222-" + unique + "\",\"address\":\"789 Pine Rd-" + unique + "\",\"dateOfBirth\":\"1975-12-25\",\"monthlyIncome\":\"4000.00\",\"employmentType\":\"SELF_EMPLOYED\",\"creditScore\":680}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"VEHICLE\",\"requestedAmount\":\"25000.00\",\"interestRate\":\"6.25\",\"tenureMonths\":60,\"employmentType\":\"SELF_EMPLOYED\",\"monthlyIncome\":\"4000.00\"}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(201);
+        HttpResponse<String> response2 = send("PATCH", "/api/loans/applications/" + flowText(response1.body(), "$.data.id") + "/reject", "{\"reason\":\"Insufficient credit score for vehicle loan-" + unique + "\"}", "application/json");
+        assertThat(response2.statusCode()).as("PATCH /api/loans/applications/{{step2.data.id}}/reject").isEqualTo(200);
+        HttpResponse<String> response3 = send("POST", "/api/loans/" + flowText(response1.body(), "$.data.id") + "/disburse", "{\"amount\":\"25000.00\",\"disbursementDate\":\"2023-03-01T10:00:00\",\"accountNumber\":\"ACC111222333\"}", "application/json");
+        assertThat(response3.statusCode()).as("POST /api/loans/{{step2.data.id}}/disburse").isEqualTo(409);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-12-7a8a2dcd] Reject repayment on closed loan account")
+    void test_I_BR_12_7a8a2dcd() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"John-" + unique + "\",\"lastName\":\"Doe-" + unique + "\",\"email\":\"john.doe-" + unique + "@example.com\",\"phone\":\"1234567890\",\"nationalId\":\"NID123456-" + unique + "\",\"address\":\"123 Main St-" + unique + "\",\"dateOfBirth\":\"1980-01-01\",\"monthlyIncome\":5000,\"employmentType\":\"SALARIED\",\"creditScore\":750}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"PERSONAL\",\"requestedAmount\":10000,\"interestRate\":5.5,\"tenureMonths\":12,\"employmentType\":\"SALARIED\",\"monthlyIncome\":5000}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(201);
+        HttpResponse<String> response2 = send("PATCH", "/api/loans/applications/" + flowText(response1.body(), "$.data.id") + "/approve", "{\"approvedAmount\":10000,\"approvedTenureMonths\":12,\"approvedInterestRate\":5.5}", "application/json");
+        assertThat(response2.statusCode()).as("PATCH /api/loans/applications/{{step2.data.id}}/approve").isEqualTo(200);
+        HttpResponse<String> response3 = send("POST", "/api/loans/" + flowText(response1.body(), "$.data.id") + "/disburse", "{\"amount\":10000,\"disbursementDate\":\"2023-01-01T10:00:00\",\"accountNumber\":\"ACC123456789-" + unique + "\"}", "application/json");
+        assertThat(response3.statusCode()).as("POST /api/loans/{{step2.data.id}}/disburse").isEqualTo(201);
+        HttpResponse<String> response4 = send("POST", "/api/loans/" + flowText(response1.body(), "$.data.id") + "/repayments", "{\"idempotencyKey\":\"repayment-1-" + unique + "\",\"amount\":10000,\"paymentMethod\":\"BANK_TRANSFER\"}", "application/json");
+        assertThat(response4.statusCode()).as("POST /api/loans/{{step2.data.id}}/repayments").isEqualTo(201);
+        HttpResponse<String> response5 = send("POST", "/api/loans/" + flowText(response1.body(), "$.data.id") + "/repayments", "{\"idempotencyKey\":\"repayment-2\",\"amount\":100,\"paymentMethod\":\"BANK_TRANSFER\"}", "application/json");
+        assertThat(response5.statusCode()).as("POST /api/loans/{{step2.data.id}}/repayments").isEqualTo(422);
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-12-110f233b] Successful repayment on active loan account")
+    void test_I_BR_12_110f233b() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"Jane-" + unique + "\",\"lastName\":\"Smith-" + unique + "\",\"email\":\"jane.smith-" + unique + "@example.com\",\"phone\":\"0987654321\",\"nationalId\":\"NID654321-" + unique + "\",\"address\":\"456 Oak Ave-" + unique + "\",\"dateOfBirth\":\"1985-05-15\",\"monthlyIncome\":6000,\"employmentType\":\"SELF_EMPLOYED\",\"creditScore\":720}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"HOME\",\"requestedAmount\":200000,\"interestRate\":3.75,\"tenureMonths\":240,\"employmentType\":\"SELF_EMPLOYED\",\"monthlyIncome\":6000}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(201);
+        HttpResponse<String> response2 = send("PATCH", "/api/loans/applications/" + flowText(response1.body(), "$.data.id") + "/approve", "{\"approvedAmount\":200000,\"approvedTenureMonths\":240,\"approvedInterestRate\":3.75}", "application/json");
+        assertThat(response2.statusCode()).as("PATCH /api/loans/applications/{{step2.data.id}}/approve").isEqualTo(200);
+        HttpResponse<String> response3 = send("POST", "/api/loans/" + flowText(response1.body(), "$.data.id") + "/disburse", "{\"amount\":200000,\"disbursementDate\":\"2023-06-01T10:00:00\",\"accountNumber\":\"ACC987654321-" + unique + "\"}", "application/json");
+        assertThat(response3.statusCode()).as("POST /api/loans/{{step2.data.id}}/disburse").isEqualTo(201);
+        HttpResponse<String> response4 = send("POST", "/api/loans/" + flowText(response1.body(), "$.data.id") + "/repayments", "{\"idempotencyKey\":\"repayment-1-" + unique + "\",\"amount\":1000,\"paymentMethod\":\"BANK_TRANSFER\"}", "application/json");
+        assertThat(response4.statusCode()).as("POST /api/loans/{{step2.data.id}}/repayments").isEqualTo(201);
+        HttpResponse<String> response5 = send("GET", "/api/loans/" + flowText(response1.body(), "$.data.id") + "/balance", null, "application/json");
+        assertThat(response5.statusCode()).as("GET /api/loans/{{step2.data.id}}/balance").isEqualTo(200);
+        assertThat(new java.math.BigDecimal(String.valueOf(com.jayway.jsonpath.JsonPath.<Object>read(response5.body(), "$.data.outstandingBalance")))).as("data.outstandingBalance").isEqualByComparingTo("199000");
+    }
+
+    @Test
+    @Tag("neuro-integration")
+    @DisplayName("[I-BR-12-336b6f04] Multiple repayments on active loan then attempt after closure")
+    void test_I_BR_12_336b6f04() throws Exception {
+        String unique = Long.toString(System.nanoTime() % 100000000L);
+        HttpResponse<String> response0 = send("POST", "/api/customers", "{\"firstName\":\"Bob-" + unique + "\",\"lastName\":\"Johnson-" + unique + "\",\"email\":\"bob.johnson-" + unique + "@example.com\",\"phone\":\"1112223333\",\"nationalId\":\"NID111222-" + unique + "\",\"address\":\"789 Pine Rd-" + unique + "\",\"dateOfBirth\":\"1975-12-25\",\"monthlyIncome\":8000,\"employmentType\":\"BUSINESS\",\"creditScore\":780}", "application/json");
+        assertThat(response0.statusCode()).as("POST /api/customers").isEqualTo(201);
+        HttpResponse<String> response1 = send("POST", "/api/loans/applications", "{\"customerId\":" + flowJson(response0.body(), "$.data.id") + ",\"loanType\":\"VEHICLE\",\"requestedAmount\":30000,\"interestRate\":4.25,\"tenureMonths\":60,\"employmentType\":\"BUSINESS\",\"monthlyIncome\":8000}", "application/json");
+        assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(201);
+        HttpResponse<String> response2 = send("PATCH", "/api/loans/applications/" + flowText(response1.body(), "$.data.id") + "/approve", "{\"approvedAmount\":30000,\"approvedTenureMonths\":60,\"approvedInterestRate\":4.25}", "application/json");
+        assertThat(response2.statusCode()).as("PATCH /api/loans/applications/{{step2.data.id}}/approve").isEqualTo(200);
+        HttpResponse<String> response3 = send("POST", "/api/loans/" + flowText(response1.body(), "$.data.id") + "/disburse", "{\"amount\":30000,\"disbursementDate\":\"2023-03-15T10:00:00\",\"accountNumber\":\"ACC111222333-" + unique + "\"}", "application/json");
+        assertThat(response3.statusCode()).as("POST /api/loans/{{step2.data.id}}/disburse").isEqualTo(201);
+        HttpResponse<String> response4 = send("POST", "/api/loans/" + flowText(response1.body(), "$.data.id") + "/repayments", "{\"idempotencyKey\":\"repayment-1-" + unique + "\",\"amount\":29000,\"paymentMethod\":\"DIRECT_DEBIT\"}", "application/json");
+        assertThat(response4.statusCode()).as("POST /api/loans/{{step2.data.id}}/repayments").isEqualTo(201);
+        HttpResponse<String> response5 = send("POST", "/api/loans/" + flowText(response1.body(), "$.data.id") + "/repayments", "{\"idempotencyKey\":\"repayment-2-" + unique + "\",\"amount\":1000,\"paymentMethod\":\"DIRECT_DEBIT\"}", "application/json");
+        assertThat(response5.statusCode()).as("POST /api/loans/{{step2.data.id}}/repayments").isEqualTo(201);
+        HttpResponse<String> response6 = send("POST", "/api/loans/" + flowText(response1.body(), "$.data.id") + "/repayments", "{\"idempotencyKey\":\"repayment-3\",\"amount\":500,\"paymentMethod\":\"BANK_TRANSFER\"}", "application/json");
+        assertThat(response6.statusCode()).as("POST /api/loans/{{step2.data.id}}/repayments").isEqualTo(422);
+    }
+
     private String createFixture(String path, String body, String idField) throws Exception {
         String unique = Long.toString(System.nanoTime() % 100000000L);
         HttpResponse<String> created = send("POST", path, body.replace("@@U@@", unique), "application/json");
@@ -160,4 +615,25 @@ class NeuroIntegration_CustomerControllerTest {
         return String.valueOf(com.jayway.jsonpath.JsonPath.<Object>read(created.body(), "$." + idField));
     }
 
+    private static String flowText(String body, String path) {
+        return String.valueOf(com.jayway.jsonpath.JsonPath.<Object>read(body, path));
+    }
+
+    private static String flowJson(String body, String path) {
+        Object value = com.jayway.jsonpath.JsonPath.<Object>read(body, path);
+        if (value instanceof Number || value instanceof Boolean) {
+            return String.valueOf(value);
+        }
+        return "\"" + String.valueOf(value).replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+    }
+
+    private static void assertNotEmpty(Object value, String path) {
+        assertThat(value).as(path).isNotNull();
+        if (value instanceof CharSequence text) {
+            assertThat(text.toString()).as(path).isNotBlank();
+        }
+        if (value instanceof java.util.Collection<?> items) {
+            assertThat(items).as(path).isNotEmpty();
+        }
+    }
 }

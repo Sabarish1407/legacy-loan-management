@@ -43,15 +43,6 @@ class NeuroIntegration_LoanRepaymentControllerTest {
 
     @Test
     @Tag("neuro-integration")
-    @DisplayName("[B-POST_api_loans_loanid_repayments-accepts-valid] POST /api/loans/{loanId}/repayments accepts a valid LoanRepaymentRequest")
-    void test_B_POST_api_loans_loanid_repayments_accepts_valid() throws Exception {
-        String unique = Long.toString(System.nanoTime() % 100000000L);
-        HttpResponse<String> response0 = send("POST", "/api/loans/1/repayments", "{\"idempotencyKey\":\"idempotencyKey-1-" + unique + "\",\"amount\":10.00,\"paymentMethod\":\"SIMULATED_GATEWAY\",\"notes\":\"notes-1-" + unique + "\"}", "application/json");
-        assertThat(response0.statusCode()).as("POST /api/loans/1/repayments").isEqualTo(201);
-    }
-
-    @Test
-    @Tag("neuro-integration")
     @DisplayName("[B-POST_api_loans_loanid_repayments-rejects-malformed-json] POST /api/loans/{loanId}/repayments rejects a body that is not valid JSON")
     void test_B_POST_api_loans_loanid_repayments_rejects_malformed_json() throws Exception {
         HttpResponse<String> response0 = send("POST", "/api/loans/1/repayments", "{\"broken\":", "application/json");
