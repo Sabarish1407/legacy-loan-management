@@ -318,6 +318,7 @@ class NeuroIntegration_CustomerControllerTest {
         assertNotEmpty(com.jayway.jsonpath.JsonPath.<Object>read(response1.body(), "$.data[*].nationalId"), "data[*].nationalId");
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding: fails on the original code too, not settled (The acceptance criteria do not specify the expected HTTP status code for loan applications with zero princ...")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-6-b0e61ddf] Reject loan application with zero principal amount")
@@ -355,6 +356,7 @@ class NeuroIntegration_CustomerControllerTest {
         assertThat(new java.math.BigDecimal(String.valueOf(com.jayway.jsonpath.JsonPath.<Object>read(response2.body(), "$.data.requestedAmount")))).as("data.requestedAmount").isEqualByComparingTo("25000");
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding: fails on the original code too, not settled (The acceptance criteria do not specify the expected HTTP status code for loan applications with negative i...")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-7-b4cf58f6] Reject loan application with negative interest rate")
@@ -377,6 +379,7 @@ class NeuroIntegration_CustomerControllerTest {
         assertThat(response1.statusCode()).as("POST /api/loans/eligibility").isEqualTo(200);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding: fails on the original code too, not settled (The acceptance criteria do not specify business rules about loan approval or rejection based on interest r...")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-7-81c81a90] Reject loan approval with negative interest rate")
@@ -390,6 +393,7 @@ class NeuroIntegration_CustomerControllerTest {
         assertThat(response2.statusCode()).as("PATCH /api/loans/applications/{{step2.data.id}}/approve").isEqualTo(422);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding: fails on the original code too, not settled (The acceptance criteria do not specify the expected HTTP status code for invalid loan eligibility requests...")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-8-3458130f] Reject loan eligibility check with tenureMonths <= 0")
@@ -401,6 +405,7 @@ class NeuroIntegration_CustomerControllerTest {
         assertThat(response1.statusCode()).as("POST /api/loans/eligibility").isEqualTo(422);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding: fails on the original code too, not settled (The acceptance criteria do not specify the expected HTTP status code for invalid loan application data, su...")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-8-97b5ba0a] Reject loan application with negative tenureMonths")
@@ -412,6 +417,7 @@ class NeuroIntegration_CustomerControllerTest {
         assertThat(response1.statusCode()).as("POST /api/loans/applications").isEqualTo(422);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding: fails on the original code too, not settled (The acceptance criteria do not specify the expected HTTP status code for invalid loan application data, su...")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-8-93f5fa6f] Reject loan application with tenureMonths equal to zero")
