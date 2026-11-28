@@ -1,0 +1,15 @@
+workload:
+  vus: 10
+  duration: 1m
+
+mix:
+  loan-journey.js: 70
+  generic: 30
+
+slas:
+  "POST /api/customers":                        { p95Ms: 500 }
+  "POST /api/loans/applications":               { p95Ms: 600 }
+  "PATCH /api/loans/applications/{id}/approve": { p95Ms: 600 }
+  "POST /api/loans/{loanId}/disburse":          { p95Ms: 800 }
+  "POST /api/loans/{loanId}/repayments":        { p95Ms: 600, errorRate: 0.01 }
+  "*":                                          { p95Ms: 800, errorRate: 0.01 }
