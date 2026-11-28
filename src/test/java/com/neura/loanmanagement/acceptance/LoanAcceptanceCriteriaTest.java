@@ -1,13 +1,14 @@
 package com.neura.loanmanagement.acceptance;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.neura.loanmanagement.LoanManagementApplication;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.http.*;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -17,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(classes = LoanManagementApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
+@AutoConfigureTestRestTemplate
 @DisplayName("Formal Acceptance Criteria Verification (AC-01 through AC-12)")
 class LoanAcceptanceCriteriaTest {
 
@@ -62,7 +64,7 @@ class LoanAcceptanceCriteriaTest {
                 .exchange("/api/customers/" + customerId + "/kyc?status=VERIFIED",
                         HttpMethod.PATCH, null, String.class);
         assertEquals(HttpStatus.OK, kycResp.getStatusCode());
-        assertEquals("VERIFIED", objectMapper.readTree(kycResp.getBody()).get("data").get("kycStatus").asText());
+        assertEquals("VERIFIED", objectMapper.readTree(kycResp.getBody()).get("data").get("kycStatus").asString());
     }
 
     @Test
@@ -75,7 +77,7 @@ class LoanAcceptanceCriteriaTest {
         ResponseEntity<String> getResp = restTemplate.withBasicAuth("officer", "password")
                 .getForEntity("/api/loans/applications/" + appId, String.class);
         assertEquals(HttpStatus.OK, getResp.getStatusCode());
-        assertEquals("SUBMITTED", objectMapper.readTree(getResp.getBody()).get("data").get("status").asText());
+        assertEquals("SUBMITTED", objectMapper.readTree(getResp.getBody()).get("data").get("status").asString());
     }
 
     @Test
@@ -192,7 +194,7 @@ class LoanAcceptanceCriteriaTest {
         ResponseEntity<String> repayResp = restTemplate.withBasicAuth("admin", "password")
                 .postForEntity("/api/loans/" + loanId + "/repayments", new HttpEntity<>(repayPayload, jsonHeaders()), String.class);
         assertEquals(HttpStatus.CREATED, repayResp.getStatusCode());
-        assertEquals("ACTIVE", objectMapper.readTree(repayResp.getBody()).get("data").get("loanAccountStatus").asText());
+        assertEquals("ACTIVE", objectMapper.readTree(repayResp.getBody()).get("data").get("loanAccountStatus").asString());
     }
 
     @Test
@@ -214,13 +216,13 @@ class LoanAcceptanceCriteriaTest {
         ResponseEntity<String> payoffResp = restTemplate.withBasicAuth("admin", "password")
                 .postForEntity("/api/loans/" + loanId + "/repayments", new HttpEntity<>(payoffPayload, jsonHeaders()), String.class);
         assertEquals(HttpStatus.CREATED, payoffResp.getStatusCode());
-        assertEquals("CLOSED", objectMapper.readTree(payoffResp.getBody()).get("data").get("loanAccountStatus").asText());
+        assertEquals("CLOSED", objectMapper.readTree(payoffResp.getBody()).get("data").get("loanAccountStatus").asString());
 
         // BR-12: Repayment on CLOSED loan must be rejected with 422 Unprocessable Entity
         String afterClosePayload = "{\"idempotencyKey\":\"AC10-AFTER-" + uid + "\",\"amount\":500.00,\"paymentMethod\":\"SIMULATED_GATEWAY\"}";
         ResponseEntity<String> rejectedResp = restTemplate.withBasicAuth("admin", "password")
                 .postForEntity("/api/loans/" + loanId + "/repayments", new HttpEntity<>(afterClosePayload, jsonHeaders()), String.class);
-        assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, rejectedResp.getStatusCode());
+        assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, rejectedResp.getStatusCode());
     }
 
     @Test
