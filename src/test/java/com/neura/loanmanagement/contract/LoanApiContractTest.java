@@ -1,13 +1,14 @@
 package com.neura.loanmanagement.contract;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.neura.loanmanagement.LoanManagementApplication;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.http.*;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -17,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(classes = LoanManagementApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
+@AutoConfigureTestRestTemplate
 @DisplayName("API Schema & Payload Contract Tests")
 class LoanApiContractTest {
 
@@ -48,11 +50,11 @@ class LoanApiContractTest {
 
         JsonNode root = objectMapper.readTree(resp.getBody());
         assertTrue(root.get("success").asBoolean());
-        assertNotNull(root.get("timestamp").asText());
+        assertNotNull(root.get("timestamp").asString());
 
         JsonNode data = root.get("data");
         assertTrue(data.get("id").asLong() > 0);
-        assertEquals("PENDING", data.get("kycStatus").asText());
+        assertEquals("PENDING", data.get("kycStatus").asString());
         assertFalse(data.has("password"), "Customer response must never expose password");
         assertFalse(data.has("passwordHash"), "Customer response must never expose passwordHash");
     }
@@ -87,8 +89,8 @@ class LoanApiContractTest {
 
         assertEquals(HttpStatus.CREATED, disbResp.getStatusCode());
         JsonNode disbData = objectMapper.readTree(disbResp.getBody()).get("data");
-        assertTrue(disbData.get("accountNumber").asText().matches("^LN-CTR-.*"));
-        assertEquals("SUCCESS", disbData.get("status").asText());
+        assertTrue(disbData.get("accountNumber").asString().matches("^LN-CTR-.*"));
+        assertEquals("SUCCESS", disbData.get("status").asString());
         assertEquals(12, disbData.get("totalInstallments").asInt());
         assertTrue(disbData.get("monthlyEmi").asDouble() > 0);
         long loanAccId = disbData.get("loanAccountId").asLong();
@@ -100,8 +102,8 @@ class LoanApiContractTest {
 
         assertEquals(HttpStatus.CREATED, repayResp.getStatusCode());
         JsonNode repayData = objectMapper.readTree(repayResp.getBody()).get("data");
-        assertTrue(repayData.get("paymentReference").asText().matches("^PG-.*"));
-        assertEquals("SUCCESS", repayData.get("status").asText());
+        assertTrue(repayData.get("paymentReference").asString().matches("^PG-.*"));
+        assertEquals("SUCCESS", repayData.get("status").asString());
     }
 
     @Test
@@ -113,7 +115,7 @@ class LoanApiContractTest {
         assertEquals(HttpStatus.BAD_REQUEST, badReq.getStatusCode());
         JsonNode err = objectMapper.readTree(badReq.getBody());
         assertEquals(400, err.get("status").asInt());
-        assertEquals("Bad Request", err.get("error").asText());
+        assertEquals("Bad Request", err.get("error").asString());
         assertTrue(err.has("details") && err.get("details").isArray());
 
         ResponseEntity<String> notFound = restTemplate.withBasicAuth("admin", "password")
@@ -121,6 +123,6 @@ class LoanApiContractTest {
         assertEquals(HttpStatus.NOT_FOUND, notFound.getStatusCode());
         JsonNode nfErr = objectMapper.readTree(notFound.getBody());
         assertEquals(404, nfErr.get("status").asInt());
-        assertEquals("Not Found", nfErr.get("error").asText());
+        assertEquals("Not Found", nfErr.get("error").asString());
     }
 }
