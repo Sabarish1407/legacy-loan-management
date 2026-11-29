@@ -26,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -114,6 +115,8 @@ public class LoanDisbursementServiceImpl implements LoanDisbursementService {
         List<LoanScheduleItemResponse> scheduleItems = emiCalculatorService.generateRepaymentSchedule(
                 principal, interestRate, tenureMonths, disbDate.toLocalDate());
 
+        // Batch create repayment schedules for better performance
+        List<RepaymentSchedule> schedulesToSave = new ArrayList<>(scheduleItems.size());
         for (LoanScheduleItemResponse item : scheduleItems) {
             RepaymentSchedule schedule = new RepaymentSchedule(
                     savedAccount,
@@ -124,8 +127,9 @@ public class LoanDisbursementServiceImpl implements LoanDisbursementService {
                     item.getTotalEmi(),
                     item.getOutstandingPrincipal()
             );
-            repaymentScheduleRepository.save(schedule);
+            schedulesToSave.add(schedule);
         }
+        repaymentScheduleRepository.saveAll(schedulesToSave);
 
         // Create Disbursement record
         String refNumber = "DSB-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
