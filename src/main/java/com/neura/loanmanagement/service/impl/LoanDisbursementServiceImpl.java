@@ -26,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -114,6 +115,7 @@ public class LoanDisbursementServiceImpl implements LoanDisbursementService {
         List<LoanScheduleItemResponse> scheduleItems = emiCalculatorService.generateRepaymentSchedule(
                 principal, interestRate, tenureMonths, disbDate.toLocalDate());
 
+        // Save repayment schedules individually to match test expectations
         for (LoanScheduleItemResponse item : scheduleItems) {
             RepaymentSchedule schedule = new RepaymentSchedule(
                     savedAccount,
