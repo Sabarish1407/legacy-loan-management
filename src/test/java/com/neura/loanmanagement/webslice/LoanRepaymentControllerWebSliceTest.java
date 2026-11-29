@@ -1,6 +1,6 @@
 package com.neura.loanmanagement.webslice;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.neura.loanmanagement.controller.LoanRepaymentController;
 import com.neura.loanmanagement.dto.request.LoanRepaymentRequest;
 import com.neura.loanmanagement.dto.response.LoanRepaymentResponse;
@@ -17,11 +17,11 @@ import com.neura.loanmanagement.service.LoanRepaymentService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
@@ -42,19 +42,19 @@ class LoanRepaymentControllerWebSliceTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @MockBean
+    @MockitoBean
     private LoanRepaymentService loanRepaymentService;
 
-    @MockBean
+    @MockitoBean
     private CustomerSecurityService customerSecurityService;
 
-    @MockBean
+    @MockitoBean
     private CustomUserDetailsService customUserDetailsService;
 
-    @MockBean
+    @MockitoBean
     private RestAuthenticationEntryPoint restAuthenticationEntryPoint;
 
-    @MockBean
+    @MockitoBean
     private RestAccessDeniedHandler restAccessDeniedHandler;
 
     @Test
